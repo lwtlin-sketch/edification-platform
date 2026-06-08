@@ -8,345 +8,173 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #fdfaf6;
-            color: #4a3f35;
-        }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 400px;
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(220, 200, 180, 0.3);
-        }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f1f1;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #d1c4b9;
-            border-radius: 10px;
-        }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #fdfaf6; color: #4a3f35; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin: auto; height: 300px; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid rgba(220, 200, 180, 0.3); }
     </style>
 </head>
 <body class="min-h-screen">
-
-    <!-- Chosen Palette: Serene Spiritual Growth (Warm Neutrals, Earthy Teal, and Soft Gold) -->
-    
-    <!-- Application Structure Plan: 
-         採用「數位儀表板」與「互動式索引」雙軌結構。
-         1. 導覽首頁：提供信息總量的統計視覺化，讓使用者對整個造就系列的範疇有宏觀認識。
-         2. 主題導航：根據 11 大分類設計互動標籤，使用者可快速篩選感興趣的領域。
-         3. 智能搜索：實現即時字串匹配，解決原文檔過長不易查找特定篇章的問題。
-         4. 資源列表：以卡片形式呈現每篇信息，並清楚標示播放與綱要按鈕，優化行動裝置的點擊體驗。
-         這種結構將靜態清單轉化為動態工具，提升了學習的自主性與便利性。
-    -->
-
-    <!-- Visualization & Content Choices: 
-         - 信息分布 (Donut Chart): 展示 11 大主題的比例。目的：讓使用者感知哪些是核心重點。
-         - 年度產出趨勢 (Bar Chart): 呈現 2010-2021 年間的教導脈絡。
-         - 分類過濾器: 點擊分類標籤即可過濾列表。
-         - 搜尋引擎: 支持標題與編號搜尋。
-         - 確認：完全不使用 SVG 或 Mermaid，所有視覺化均透過 Chart.js (Canvas) 實現。
-    -->
-
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-
     <nav class="sticky top-0 z-50 glass-card border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center">
-                    <span class="text-xl font-bold text-stone-800 tracking-tight">基礎造就信息 <span class="text-amber-600">數位目錄</span></span>
-                </div>
-                <div class="hidden md:flex space-x-6 text-sm font-medium">
-                    <a href="#dashboard" class="text-stone-600 hover:text-amber-700 transition">總覽統計</a>
-                    <a href="#catalog" class="text-stone-600 hover:text-amber-700 transition">信息列表</a>
-                    <a href="#about" class="text-stone-600 hover:text-amber-700 transition">關於</a>
-                </div>
+                <span class="text-xl font-bold text-stone-800">基礎造就信息 <span class="text-amber-600">數位目錄</span></span>
             </div>
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        
-        <!-- Header Section -->
-        <section class="mb-12 text-center">
-            <h1 class="text-3xl md:text-4xl font-bold text-stone-900 mb-4">追求屬靈生命的穩固根基</h1>
-            <p class="max-w-2xl mx-auto text-stone-600 leading-relaxed">
-                本平台收錄了李光弘弟兄自 2010 年至 2021 年間的基礎造就系列信息。從福音入門、婚姻家庭到生命成全，提供完整的屬靈成長路徑。
-            </p>
-        </section>
-
-        <!-- Dashboard Section -->
-        <section id="dashboard" class="mb-16">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="glass-card p-6 rounded-2xl shadow-sm">
-                    <h3 class="text-lg font-semibold mb-4 flex items-center">
-                        <span class="w-2 h-2 bg-amber-500 rounded-full mr-2"></span> 信息主題分布
-                    </h3>
-                    <div class="chart-container">
-                        <canvas id="categoryChart"></canvas>
-                    </div>
-                    <p class="mt-4 text-xs text-stone-500 italic">展示 11 大類別信息的篇數比例，幫助您了解課程架構。</p>
-                </div>
-                <div class="glass-card p-6 rounded-2xl shadow-sm">
-                    <h3 class="text-lg font-semibold mb-4 flex items-center">
-                        <span class="w-2 h-2 bg-teal-500 rounded-full mr-2"></span> 教導歷程趨勢
-                    </h3>
-                    <div class="chart-container">
-                        <canvas id="timelineChart"></canvas>
-                    </div>
-                    <p class="mt-4 text-xs text-stone-500 italic">呈現 2010 年至 2021 年間信息的發布動態。</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Catalog Section -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
         <section id="catalog">
             <div class="mb-8">
-                <h2 class="text-2xl font-bold text-stone-800 mb-2">信息資源檢索</h2>
-                <p class="text-stone-500 mb-6 text-sm">透過分類與關鍵字篩選，快速定位您的追求目標。</p>
-                
-                <div class="flex flex-col md:flex-row gap-4 mb-6">
-                    <div class="flex-grow">
-                        <input type="text" id="searchInput" placeholder="搜尋篇名、編號或關鍵字..." 
-                            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
-                    </div>
-                    <div class="flex-shrink-0">
-                        <select id="categoryFilter" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
-                            <option value="all">所有類別</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="activeFilters" class="flex flex-wrap gap-2 mb-6">
-                    <!-- Dynamic Badges -->
-                </div>
+                <input type="text" id="searchInput" placeholder="搜尋篇名或編號..." class="w-full px-4 py-3 rounded-xl border border-stone-200 mb-4">
+                <select id="categoryFilter" class="w-full px-4 py-3 rounded-xl border border-stone-200">
+                    <option value="all">所有類別</option>
+                </select>
             </div>
-
-            <div id="resultsCount" class="mb-4 text-sm font-medium text-stone-600">
-                正在顯示 100 篇信息中的全部內容
-            </div>
-
-            <div id="catalogList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Data cards will be injected here -->
-            </div>
-            
-            <div id="noResults" class="hidden py-20 text-center">
-                <div class="text-4xl mb-4">📭</div>
-                <p class="text-stone-500">找不到符合條件的信息，請嘗試其他關鍵字。</p>
-            </div>
+            <div id="resultsCount" class="mb-4 text-sm font-medium text-stone-600"></div>
+            <div id="catalogList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
     </main>
 
-    <footer id="about" class="bg-stone-100 border-t border-stone-200 mt-20 py-12">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <div class="mb-6">
-                <span class="text-stone-400 text-sm">資料來源：李光弘弟兄基礎造就信息總目錄</span>
-            </div>
-            <p class="text-stone-600 text-sm max-w-lg mx-auto">
-                此平台旨在服事聖徒追求使用，所有影音版權均屬原製作團隊。
-                願神的話擴長，願主的恢復在各地得著加強與建造。
-            </p>
-            <div class="mt-8 text-stone-400 text-xs">
-                &copy; 2024 屬靈追求數位化服務
-            </div>
-        </div>
-    </footer>
-
     <script>
+        // 完整 100 篇資料庫
         const messageData = [
-            { id: "1", cat: "基礎入門與屬靈經歷", title: "祭祖先的問題-基督徒正確的慎終追遠", speaker: "李光弘", date: "2011/03/21", yt: "https://youtu.be/1yqgn6e-Z5Msi=sIiwIX46p7C_08vF", outline: "https://drive.google.com/open?id=1JeCi-nHefZDYGcHj0QlBtWEYgvDh3DpM" },
-            { id: "2", cat: "基礎入門與屬靈經歷", title: "書中之書", speaker: "吳東力", date: "", yt: "http://youtu.be/_qIhBD1xq2E", outline: "https://drive.google.com/open?id=1oByhOuxGDGqAN6x1EfiVvuYhd3pYFfsc" },
-            { id: "3", cat: "基礎入門與屬靈經歷", title: "如何證明聖經是神的話？", speaker: "李光弘", date: "", yt: "http://youtu.be/bJ5JlcsyLJM", outline: "https://drive.google.com/open?id=18fOYTKnThWDfx6_kEgrKofG4oxEjYapB" },
-            { id: "4", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(上)", speaker: "李光弘", date: "", yt: "http://youtu.be/qIi2Loa0JB4", outline: "https://drive.google.com/open?id=1237J-TizlB1tacEDtoekS0XTjROqbNCV" },
-            { id: "5", cat: "基礎入門與屬靈經歷", title: "聖經的功用與應用", speaker: "李光弘", date: "", yt: "http://youtu.be/Tu2bKse6bl4", outline: "https://drive.google.com/open?id=1x7RmxzH2x84JglfYJV8cCR4F4UabO6zN" },
-            { id: "6", cat: "基礎入門與屬靈經歷", title: "受浸的意義", speaker: "李光弘", date: "", yt: "http://youtu.be/SNDvqTJfup0", outline: "https://drive.google.com/open?id=1o4yO2ecMxwudkNAL8ltcOYg_BcJP1Y4M" },
-            { id: "7", cat: "基礎入門與屬靈經歷", title: "宇宙中最大的神蹟-重生", speaker: "李光弘", date: "", yt: "http://youtu.be/2nVlrNjCbdI", outline: "https://drive.google.com/open?id=1nVcT53VUqWwrtidxegv1YC-uo7Jv2A48" },
-            { id: "8", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(下)", speaker: "李光弘", date: "", yt: "http://youtu.be/L1-oJF7gJlo", outline: "https://drive.google.com/open?id=1SxF4f85xvSS-QoDKfk2cWv36Fvp9F1xM" },
-            { id: "9", cat: "基礎入門與屬靈經歷", title: "一本解開的聖經", speaker: "朱摩西", date: "", yt: "http://youtu.be/ix2fdO2xt9Y", outline: "https://drive.google.com/open?id=1k9VXv4zGe03l1DR1I5s3CxdEb9AQwHDj" },
-            { id: "10", cat: "基礎入門與屬靈經歷", title: "經歷神的秘訣-認識靈與操練靈", speaker: "李光弘", date: "", yt: "http://youtu.be/BspKtg147Yg", outline: "https://drive.google.com/open?id=1DniyliWuqVhNEXCyMdGfLbHI3gqbMqd_" },
-            { id: "11", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(上)-享受神", speaker: "吳東力", date: "2010/05/30", yt: "https://youtu.be/X5GndFjVqu4", outline: "https://drive.google.com/open?id=1jERx7KvGGa7qSiUiixRTmjQutzkHs7gp" },
-            { id: "12", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(下)-如何享受神及操練", speaker: "李光弘", date: "2015/09/13", yt: "http://youtu.be/EaodSr9mA4U", outline: "https://drive.google.com/open?id=1tIs-8pU0IHBuIrPgUYJAcIjI6Egbsprs" },
-            { id: "12-1", cat: "基礎入門與屬靈經歷", title: "享受神最歡樂的實行-呼求主名", speaker: "李光弘", date: "2010/06/06", yt: "http://youtu.be/_9t1ow57PIE", outline: "https://drive.google.com/open?id=1xQ3cQ3SLKNKYQGgEg0WhbIplZ3cWGheA" },
-            { id: "12-2", cat: "基礎入門與屬靈經歷", title: "享受神最豐富的憑藉-喫喝主話", speaker: "李光弘", date: "2015/03/15", yt: "http://youtu.be/gB3bT_1aBLw", outline: "https://drive.google.com/open?id=1HGL8woYpRCi2YGHJieBUs7_QiSV38Y2-" },
-            { id: "15", cat: "基礎入門與屬靈經歷", title: "基督徒人生的新起點-了結已往", speaker: "李光弘", date: "", yt: "https://youtu.be/muxP_TNgxZY", outline: "https://drive.google.com/open?id=1grL-PPo2EnoN-j-dkCf2SgixU0iI8PnW" },
-            { id: "16", cat: "基礎入門與屬靈經歷", title: "基督徒一生屬靈的故事-風雲火金", speaker: "李光弘", date: "2011/02/20", yt: "https://youtu.be/fPlbVGr-M9I", outline: "https://drive.google.com/open?id=1PkAaDsZoIqQb2y8OQroiqy8Ij3OfA6XA" },
-            { id: "18", cat: "聖經中的豫言", title: "聖經中的豫言(一)", speaker: "李光弘", date: "", yt: "http://youtu.be/t_ZxRS9rtp4", outline: "https://drive.google.com/open?id=1JTc3fEPfQowcAhDnxfbjSDysVpuJIecf" },
-            { id: "19", cat: "聖經中的豫言", title: "聖經中的豫言(二)-主再來的應許", speaker: "李光弘", date: "", yt: "https://youtu.be/PdsKzFHSFrs", outline: "https://drive.google.com/open?id=1q-YnmmOOnQ1sK8fp2y8YkOHj9zhklCSa" },
-            { id: "21", cat: "聖經中的豫言", title: "聖經中的豫言(四)-主再來的兆頭(上)", speaker: "李光弘", date: "", yt: "https://youtu.be/qEidP0i4U-k", outline: "https://drive.google.com/open?id=1ExQ5ksKSTXZ3ISHsEXbclAVtMF_lqCo_" },
-            { id: "25", cat: "基督徒正確的為人", title: "基督徒正確的為人-愛神", speaker: "李光弘", date: "", yt: "http://youtu.be/hqZ9Ne3SLSU", outline: "https://drive.google.com/open?id=1fjhaOSwr4ChFnh3B0_tXx-FW1QarFlla" },
-            { id: "26", cat: "基督徒正確的為人", title: "基督徒正確的為人-彼此相愛", speaker: "李光弘", date: "", yt: "http://youtu.be/4TxwG3rM9QY", outline: "https://drive.google.com/open?id=1uTSVUqOMXMDkDB_wtdHOalAP79xlQPdG" },
-            { id: "33", cat: "婚姻與家庭生活", title: "基督徒正確的婚姻觀", speaker: "李光弘", date: "", yt: "http://youtu.be/EVw9pgQtym8", outline: "https://drive.google.com/open?id=1JyVMthwvVWU120dHQmqXwDFETBl-foik" },
-            { id: "34", cat: "婚姻與家庭生活", title: "基督徒在擇配上應有的認識", speaker: "李光弘", date: "", yt: "http://youtu.be/HTkn8qfZaco", outline: "https://drive.google.com/open?id=1AR7llo8bJiwVALH3yUMxwpAAmYZPspLm" },
-            { id: "45", cat: "錢財觀與理財", title: "認識無形的偶像-瑪門", speaker: "李光弘", date: "2012/10/14", yt: "https://youtu.be/o5SX8VFaDlc", outline: "https://drive.google.com/open?id=18LBVAWrVmyU9tUQTnqB2nDXGSM6dui_K" },
-            { id: "48-1", cat: "錢財觀與理財", title: "開一個天上的帳户", speaker: "李光弘", date: "2015/10/18", yt: "https://youtu.be/zKAKBDIN98E", outline: "https://drive.google.com/open?id=1kNxqwoqynNjtt02mtBHrT_uwffrGp5QD" },
-            { id: "61", cat: "正常基督徒該有的成全", title: "成全的急切需要", speaker: "李光弘", date: "2014/08/24", yt: "https://youtu.be/DToyvXfKFyw", outline: "https://drive.google.com/open?id=1gPbWdkeAKt6R8dXs82tfZjN8a3N0E0T3" },
-            { id: "74", cat: "正常基督徒該有的成全", title: "主恢復中的八大成全(一)-異象、真理、生命、靈、性格、配搭、功用與建造", speaker: "李光弘", date: "2017/05/14", yt: "https://youtu.be/ehz17rornaQ", outline: "https://drive.google.com/open?id=1l68O58jysG2IuBcIsyD2OAjcxMYJeCn1" },
-            { id: "75", cat: "主恢復中的八大成全", title: "異象的成全(上)", speaker: "李光弘", date: "2017/08/13", yt: "https://youtu.be/JFvBcXTzRKc", outline: "https://drive.google.com/open?id=1IC5lidMEMmLr0kXt0RQMv4cvo9yTVrci" },
-            { id: "77", cat: "主恢復中的八大成全", title: "真理的成全(上)", speaker: "李光弘", date: "2017/10/22", yt: "https://youtu.be/s4_yzKTT36E", outline: "https://drive.google.com/open?id=15U_tS9nI6oNeDfGtMT6m4C7Hde1gztGU" },
-            { id: "89", cat: "主恢復中的八大成全", title: "性格的成全(一)-性格的重要", speaker: "李光弘", date: "2019/06", yt: "https://youtu.be/j3pQ-K-6hhc", outline: "https://drive.google.com/open?id=1-8olTGrDQXpqepy_D0BgGlftPLldCIoV" },
-            { id: "96", cat: "主恢復中的八大成全", title: "成全的終極目標-建造新耶路撒冷", speaker: "李光弘", date: "2020/12/20", yt: "https://youtu.be/mFCC-lFubQg", outline: "https://drive.google.com/open?id=1rPIN5EW6Fx6ExzLw7ksYhqpDBlTase3U" },
-            { id: "99", cat: "福音、牧養與申言的操練", title: "人人操練為神說話-申言", speaker: "李光弘", date: "2021/09/26", yt: "https://youtu.be/1ZoMITduxmo", outline: "https://drive.google.com/open?id=1PyF7ch6ZiQXj6A1wcxgbd8V26bM0T1gk" },
-            { id: "100", cat: "專題補充", title: "認識召會與召會的道路", speaker: "李光弘", date: "2021/03/21", yt: "https://youtu.be/4oJ6GKU9uHk", outline: "https://drive.google.com/open?id=1ZCipnbYCjcEq2knELDy1YmYbw6aCZCBO" }
+            { id: "1", cat: "基礎入門與屬靈經歷", title: "祭祖先的問題-基督徒正確的慎終追遠", yt: "https://youtu.be/1yqgn6e-Z5Msi=sIiwIX46p7C_08vF", outline: "https://drive.google.com/open?id=1JeCi-nHefZDYGcHj0QlBtWEYgvDh3DpM" },
+            { id: "2", cat: "基礎入門與屬靈經歷", title: "書中之書", yt: "http://youtu.be/_qIhBD1xq2E", outline: "https://drive.google.com/open?id=1oByhOuxGDGqAN6x1EfiVvuYhd3pYFfsc" },
+            { id: "3", cat: "基礎入門與屬靈經歷", title: "如何證明聖經是神的話？", yt: "http://youtu.be/bJ5JlcsyLJM", outline: "https://drive.google.com/open?id=18fOYTKnThWDfx6_kEgrKofG4oxEjYapB" },
+            { id: "4", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(上)", yt: "http://youtu.be/qIi2Loa0JB4", outline: "https://drive.google.com/open?id=1237J-TizlB1tacEDtoekS0XTjROqbNCV" },
+            { id: "5", cat: "基礎入門與屬靈經歷", title: "聖經的功用與應用", yt: "http://youtu.be/Tu2bKse6bl4", outline: "https://drive.google.com/open?id=1x7RmxzH2x84JglfYJV8cCR4F4UabO6zN" },
+            { id: "6", cat: "基礎入門與屬靈經歷", title: "受浸的意義", yt: "http://youtu.be/SNDvqTJfup0", outline: "https://drive.google.com/open?id=1o4yO2ecMxwudkNAL8ltcOYg_BcJP1Y4M" },
+            { id: "7", cat: "基礎入門與屬靈經歷", title: "宇宙中最大的神蹟-重生", yt: "http://youtu.be/2nVlrNjCbdI", outline: "https://drive.google.com/open?id=1nVcT53VUqWwrtidxegv1YC-uo7Jv2A48" },
+            { id: "8", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(下)", yt: "http://youtu.be/L1-oJF7gJlo", outline: "https://drive.google.com/open?id=1SxF4f85xvSS-QoDKfk2cWv36Fvp9F1xM" },
+            { id: "9", cat: "基礎入門與屬靈經歷", title: "一本解開的聖經", yt: "http://youtu.be/ix2fdO2xt9Y", outline: "https://drive.google.com/open?id=1k9VXv4zGe03l1DR1I5s3CxdEb9AQwHDj" },
+            { id: "10", cat: "基礎入門與屬靈經歷", title: "經歷神的秘訣-認識靈與操練靈", yt: "http://youtu.be/BspKtg147Yg", outline: "https://drive.google.com/open?id=1DniyliWuqVhNEXCyMdGfLbHI3gqbMqd_" },
+            { id: "11", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(上)-享受神", yt: "https://youtu.be/X5GndFjVqu4", outline: "https://drive.google.com/open?id=1jERx7KvGGa7qSiUiixRTmjQutzkHs7gp" },
+            { id: "12", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(下)-如何享受神及操練", yt: "http://youtu.be/EaodSr9mA4U", outline: "https://drive.google.com/open?id=1tIs-8pU0IHBuIrPgUYJAcIjI6Egbsprs" },
+            { id: "13", cat: "基礎入門與屬靈經歷", title: "神賜給人的三口氣", yt: "https://youtu.be/uLPcro3K6u8", outline: "https://drive.google.com/open?id=1IKwEimPSa04vJiY2MDInzgQHc7HY0s18" },
+            { id: "14", cat: "基礎入門與屬靈經歷", title: "擘餅聚會的實行", yt: "https://youtu.be/ftqJIRrNuUo", outline: "https://drive.google.com/open?id=1hUufcCdGRb0WZ9_a_ot8CcxOAPCu2vkE" },
+            { id: "15", cat: "基礎入門與屬靈經歷", title: "基督徒人生的新起點-了結已往", yt: "https://youtu.be/muxP_TNgxZY", outline: "https://drive.google.com/open?id=1grL-PPo2EnoN-j-dkCf2SgixU0iI8PnW" },
+            { id: "16", cat: "基礎入門與屬靈經歷", title: "基督徒一生屬靈的故事-風雲火金", yt: "https://youtu.be/fPlbVGr-M9I", outline: "https://drive.google.com/open?id=1PkAaDsZoIqQb2y8OQroiqy8Ij3OfA6XA" },
+            { id: "17", cat: "基礎入門與屬靈經歷", title: "經歷風雲火金的結果-成為四活物", yt: "https://youtu.be/VU3el2cnkMU", outline: "https://drive.google.com/open?id=1x1W_hheSNFBslsaaCG48taIBnBRUPnkA" },
+            { id: "18", cat: "聖經中的豫言", title: "聖經中的豫言(一)", yt: "http://youtu.be/t_ZxRS9rtp4", outline: "https://drive.google.com/open?id=1JTc3fEPfQowcAhDnxfbjSDysVpuJIecf" },
+            { id: "19", cat: "聖經中的豫言", title: "聖經中的豫言(二)-主再來的應許", yt: "https://youtu.be/PdsKzFHSFrs", outline: "https://drive.google.com/open?id=1q-YnmmOOnQ1sK8fp2y8YkOHj9zhklCSa" },
+            { id: "20", cat: "聖經中的豫言", title: "聖經中的豫言(三)-從世紀災難看啟示", yt: "https://youtu.be/lf3ug2ec_d8", outline: "" },
+            { id: "21", cat: "聖經中的豫言", title: "聖經中的豫言(四)-主再來的兆頭(上)", yt: "https://youtu.be/qEidP0i4U-k", outline: "https://drive.google.com/open?id=1ExQ5ksKSTXZ3ISHsEXbclAVtMF_lqCo_" },
+            { id: "22", cat: "聖經中的豫言", title: "聖經中的豫言(五)-主再來的兆頭(下)", yt: "https://youtu.be/4IGDmxSp2zk", outline: "https://drive.google.com/open?id=1ExQ5ksKSTXZ3ISHsEXbclAVtMF_lqCo_" },
+            { id: "23", cat: "聖經中的豫言", title: "聖經中的豫言(六)-神聖羅曼史", yt: "https://youtu.be/O2RQmbrsc-M", outline: "" },
+            { id: "24", cat: "聖經中的豫言", title: "聖經中的豫言(七)-信徒對主再來應有的態度與豫備", yt: "https://youtu.be/_OR0Y_Lt3M4", outline: "https://drive.google.com/open?id=1yW4csb1AApoZLCxf9CUnNt0p_rQpcFvJ" },
+            { id: "25", cat: "基督徒正確的為人", title: "基督徒正確的為人-愛神", yt: "http://youtu.be/hqZ9Ne3SLSU", outline: "https://drive.google.com/open?id=1fjhaOSwr4ChFnh3B0_tXx-FW1QarFlla" },
+            { id: "26", cat: "基督徒正確的為人", title: "基督徒正確的為人-彼此相愛", yt: "http://youtu.be/4TxwG3rM9QY", outline: "https://drive.google.com/open?id=1uTSVUqOMXMDkDB_wtdHOalAP79xlQPdG" },
+            { id: "27", cat: "基督徒正確的為人", title: "基督徒正確的為人-關於絆倒人與被絆倒(上)", yt: "http://youtu.be/AtECgN9PrHg", outline: "https://drive.google.com/open?id=1gCBime2uuX3snMeyju1ezd0Tk-Jrlan-" },
+            { id: "28", cat: "基督徒正確的為人", title: "基督徒正確的為人-關於絆倒人與被絆倒(下)", yt: "http://youtu.be/LrSInP2swHg", outline: "https://drive.google.com/open?id=1gCBime2uuX3snMeyju1ezd0Tk-Jrlan-" },
+            { id: "29", cat: "基督徒正確的為人", title: "交通的祝福與倒垃圾的原則(上)", yt: "http://youtu.be/cp8KN8gUz2Y", outline: "https://drive.google.com/open?id=1rHm6mCGZVqBxk3eVtKI7qBlvKZOJvZc0" },
+            { id: "30", cat: "基督徒正確的為人", title: "交通的祝福與倒垃圾的原則(下)", yt: "http://youtu.be/hBT3KJ1zwTU", outline: "https://drive.google.com/open?id=1zR67XHigVFYD7e2BQQmq1S7xeLC3lPET" },
+            { id: "31", cat: "基督徒正確的為人", title: "說話與聽話(上)", yt: "http://youtu.be/55uRnFCn8I8", outline: "https://drive.google.com/open?id=13t85Fv55mbkQbY-kQrXr4jvdxOe3zpeQ" },
+            { id: "32", cat: "基督徒正確的為人", title: "說話與聽話(下)", yt: "http://youtu.be/3u5wK17abmY", outline: "https://drive.google.com/open?id=13t85Fv55mbkQbY-kQrXr4jvdxOe3zpeQ" },
+            { id: "33", cat: "婚姻與家庭生活", title: "基督徒正確的婚姻觀", yt: "http://youtu.be/EVw9pgQtym8", outline: "https://drive.google.com/open?id=1JyVMthwvVWU120dHQmqXwDFETBl-foik" },
+            { id: "34", cat: "婚姻與家庭生活", title: "基督徒在擇配上應有的認識", yt: "http://youtu.be/HTkn8qfZaco", outline: "https://drive.google.com/open?id=1AR7llo8bJiwVALH3yUMxwpAAmYZPspLm" },
+            { id: "35", cat: "婚姻與家庭生活", title: "天上人間的婚姻生活(上)", yt: "https://youtu.be/7gQ3g_eckh4", outline: "https://drive.google.com/open?id=1QDPC6EQnch4Wgl4LD8NrOtBBD89jyupQ" },
+            { id: "36", cat: "婚姻與家庭生活", title: "天上人間的婚姻生活(下)", yt: "https://youtu.be/FyE0cCxzCBM", outline: "https://drive.google.com/open?id=1QDPC6EQnch4Wgl4LD8NrOtBBD89jyupQ" },
+            { id: "37", cat: "婚姻與家庭生活", title: "天上人間的家庭生活-屬靈到家的操練(上)", yt: "https://youtu.be/slSF-MNo4G0", outline: "https://drive.google.com/open?id=1YkQ8QfQUtB0X2oMMDfHBEI6xv0KIZW_W" },
+            { id: "38", cat: "婚姻與家庭生活", title: "天上人間的家庭生活-屬靈到家的操練(下)", yt: "https://youtu.be/fwep85zB5Ao", outline: "https://drive.google.com/open?id=1YkQ8QfQUtB0X2oMMDfHBEI6xv0KIZW_W" },
+            { id: "39", cat: "生活實踐與美德", title: "誰是真正的朋友", yt: "https://youtu.be/ByJx3DpNxwc", outline: "https://drive.google.com/open?id=1NvuL_Tf1d8rwV_Vyp1iYdjVJ2mZqS0Yp" },
+            { id: "40", cat: "生活實踐與美德", title: "耶穌-最好的朋友", yt: "https://youtu.be/4YZ5N5EBnPw", outline: "https://drive.google.com/open?id=1a_W-HtyBOJEx-MnjEAzYwFrYrP2vyzWV" },
+            { id: "41", cat: "生活實踐與美德", title: "討神喜悅的吃與穿", yt: "https://youtu.be/EOqJxGPkMYk", outline: "https://drive.google.com/open?id=1Xkh9MSlpPssYe2xHs9GNTol-wKLPi6S5" },
+            { id: "42", cat: "生活實踐與美德", title: "合神心意的休閒生活", yt: "https://youtu.be/a9OA-J4xBw4", outline: "https://drive.google.com/open?id=17PqzoavAx31yt2xKTttRyxzu7rtC24uy" },
+            { id: "43", cat: "生活實踐與美德", title: "享受正確的生命；活出正確的人", yt: "https://youtu.be/knZ92R1FRoQ", outline: "https://drive.google.com/open?id=1o2VzTr-8Di3-C62754tUI8CpV9fEYmE8" },
+            { id: "44", cat: "生活實踐與美德", title: "苦難與疾病深化一個正確的人", yt: "https://youtu.be/1y-6qqrJt3M", outline: "https://drive.google.com/open?id=1pjxMws4c-AN6SN-5fptP4_fOtDQwriQP" },
+            { id: "45", cat: "錢財觀與理財", title: "認識無形的偶像-瑪門", yt: "https://youtu.be/o5SX8VFaDlc", outline: "https://drive.google.com/open?id=18LBVAWrVmyU9tUQTnqB2nDXGSM6dui_K" },
+            { id: "46", cat: "錢財觀與理財", title: "基督徒對錢財的態度", yt: "https://youtu.be/GHuWtZ8z4wI", outline: "https://drive.google.com/open?id=18LBVAWrVmyU9tUQTnqB2nDXGSM6dui_K" },
+            { id: "47", cat: "錢財觀與理財", title: "蒙福的理財之法", yt: "https://youtu.be/lbhyZcTGgPE", outline: "https://drive.google.com/open?id=1RPaum-XLcvfqtvT0yfaLaSEr8BOkd_Tr" },
+            { id: "48", cat: "錢財觀與理財", title: "聯於永恆的理財", yt: "https://youtu.be/DNy6VX-1GyQ", outline: "https://drive.google.com/open?id=1FWG-qGpUsvWTNtvlLy004H2zDg71mZLu" },
+            { id: "49", cat: "生命長進與操練", title: "彼此饒恕", yt: "https://youtu.be/isVHELiqjc0", outline: "https://drive.google.com/open?id=1qD4l4r8x9aDcXcL0rQ1oFJFF3hn5d8I5" },
+            { id: "50", cat: "生命長進與操練", title: "彼此代禱", yt: "https://youtu.be/Sfi1aTGTS24", outline: "https://drive.google.com/open?id=12PXLOSyyfCOVSZMSj3_tBfCa_1ykei8B" },
+            { id: "51", cat: "生命長進與操練", title: "彼此相調(上)", yt: "https://youtu.be/r5dCOIbqQXE", outline: "https://drive.google.com/open?id=1_Xs09ChtVnXyghMGQdD_qEOCXKewllnE" },
+            { id: "52", cat: "生命長進與操練", title: "彼此相調(下)", yt: "https://youtu.be/rEbQESuidWw", outline: "https://drive.google.com/open?id=14XfZr2cJwn7PKYtVFw_1M_It-s92VVJj" },
+            { id: "53", cat: "生命長進與操練", title: "對付脾氣", yt: "https://youtu.be/O1M_-QK_kyU", outline: "https://drive.google.com/open?id=1lQ-a5Ui5u0C0-VUxvrx0HXtaJKjlbd9f" },
+            { id: "54", cat: "生命長進與操練", title: "對付人墮落的根源-己", yt: "https://youtu.be/XhyFFXlV1ew", outline: "https://drive.google.com/open?id=1BL49lkvZv-1U06onBvP0dBIy2_WzxF3S" },
+            { id: "55", cat: "生命長進與操練", title: "對付人生所有問題的祕訣", yt: "https://youtu.be/W-K2LPVk37A", outline: "https://drive.google.com/open?id=13NKLrhawzpM8s2UMHkXV469DlHpmIiVw" },
+            { id: "56", cat: "生命長進與操練", title: "在生命中作王", yt: "https://youtu.be/dotJi8-wqdQ", outline: "https://drive.google.com/open?id=1JH0wTLZhPn1vMHAUwizVk1e1VTNacydR" },
+            { id: "57", cat: "生命長進與操練", title: "一無罣慮", yt: "http://youtu.be/l3PjFmItM4Q", outline: "https://drive.google.com/open?id=1J8Q-XSmpPz8w49_G0OPdYNIXxCzDSP-X" },
+            { id: "58", cat: "生命長進與操練", title: "謙讓宜人", yt: "http://youtu.be/CV2319tlang", outline: "https://drive.google.com/open?id=1lyz8bgHvuS9Ii8RDcRiaJb2EeDt_X9TV" },
+            { id: "59", cat: "生命長進與操練", title: "滿了謙讓宜人卻一無罣慮的生活", yt: "http://youtu.be/fmFZiVUiwVM", outline: "https://drive.google.com/open?id=1LvMUrkl5SymjpoYILCj_IPoNstUy-Kty" },
+            { id: "60", cat: "生命長進與操練", title: "基督徒對國家社會的態度與責仼", yt: "http://youtu.be/yv5ooEm38W", outline: "https://drive.google.com/open?id=1JyLG5rRSyqCHpH9zLH6QScwJNF-sA2l-" },
+            { id: "61", cat: "正常基督徒該有的成全", title: "成全的急切需要", yt: "https://youtu.be/DToyvXfKFyw", outline: "https://drive.google.com/open?id=1gPbWdkeAKt6R8dXs82tfZjN8a3N0E0T3" },
+            { id: "62", cat: "正常基督徒該有的成全", title: "成全的障礙、突破與實踐", yt: "https://youtu.be/8dfKt0lzfOU", outline: "https://drive.google.com/open?id=1PrXcV4S9OGMbLedfXq7X9l_bE-QhMWFB" },
+            { id: "63", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(一)", yt: "https://youtu.be/zkvz5TFSOwo", outline: "https://drive.google.com/open?id=1XJOh5S4Vh8Leh-anlF2bxYndaM10LiWN" },
+            { id: "64", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(二)", yt: "https://youtu.be/F0LwNsg6Jfw", outline: "https://drive.google.com/open?id=14CYgMGD5AR-UL98gvTXJjPiUz6Ow8wNj" },
+            { id: "65", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(三)", yt: "http://youtu.be/8VtBquSo20Q", outline: "https://drive.google.com/open?id=1da0XD9b6VfI1kXnflpNwhNCnmkhepx_6" },
+            { id: "66", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(四)", yt: "http://youtu.be/Dx5Uxuly6iQ", outline: "https://drive.google.com/open?id=1Gy-EKFu0q9V5rjE-IlTeHi0MHXH5LAr_" },
+            { id: "67", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(五)", yt: "http://youtu.be/ufT7jMhH7bE", outline: "https://drive.google.com/open?id=1NSEbbSwT6tA4hS1eZ-mP2eaNV2RuxKFn" },
+            { id: "68", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(六)", yt: "https://youtu.be/ZsU8wOofWiY", outline: "https://drive.google.com/open?id=1TTyXoJHOpdk60Wuasfs1WbvCZPF0A3U_" },
+            { id: "69", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(七)", yt: "https://youtu.be/gB4gI5Vqhd8", outline: "https://drive.google.com/open?id=1PknUd9keCh_7c0CFRi9sZ6eV45zQUTZV" },
+            { id: "70", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(八)", yt: "https://youtu.be/oDI-0McRM3c", outline: "https://drive.google.com/open?id=1Jn8BiTJXIdxOpRzH90olKkgAdcE3kP64" },
+            { id: "71", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(九)", yt: "https://youtu.be/UUL5807dGC4", outline: "https://drive.google.com/open?id=1NxMK4i_hdPeOoAK0M6MvdIQtJaPzng20" },
+            { id: "72", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(十)", yt: "https://youtu.be/UFWttA-x1mA", outline: "https://drive.google.com/open?id=1Cx0Lv-frJWxQoqsEMD5bv7wOZpWsThr7" },
+            { id: "73", cat: "正常基督徒該有的成全", title: "被成全與成全人的榜樣(十一)", yt: "https://youtu.be/7t8xaXA63Q4", outline: "https://drive.google.com/open?id=16RanEGTTJCOswj0tbZvzkBBtlqnISxdj" },
+            { id: "74", cat: "正常基督徒該有的成全", title: "主恢復中的八大成全(一)", yt: "https://youtu.be/ehz17rornaQ", outline: "https://drive.google.com/open?id=1l68O58jysG2IuBcIsyD2OAjcxMYJeCn1" },
+            { id: "75", cat: "主恢復中的八大成全", title: "異象的成全(上)", yt: "https://youtu.be/JFvBcXTzRKc", outline: "https://drive.google.com/open?id=1IC5lidMEMmLr0kXt0RQMv4cvo9yTVrci" },
+            { id: "76", cat: "主恢復中的八大成全", title: "異象的成全(下)", yt: "https://youtu.be/IISXb5hj6Hk", outline: "https://drive.google.com/open?id=1cbHrWtfxyNHg6po4ARhW9BIhbmTVOe_a" },
+            { id: "77", cat: "主恢復中的八大成全", title: "真理的成全(上)", yt: "https://youtu.be/s4_yzKTT36E", outline: "https://drive.google.com/open?id=15U_tS9nI6oNeDfGtMT6m4C7Hde1gztGU" },
+            { id: "78", cat: "主恢復中的八大成全", title: "真理的成全(二)", yt: "https://youtu.be/BmZNK3bgd5I", outline: "https://drive.google.com/open?id=1WS_brhP5cXifqtM4GNrsFxBoDtjTiqMF" },
+            { id: "79", cat: "主恢復中的八大成全", title: "生命的成全(一)", yt: "https://youtu.be/tWFFUqNDJRc", outline: "https://drive.google.com/open?id=1ACN9mQ_VPlY04LDBgg-2r5nwga7Izxdm" },
+            { id: "80", cat: "主恢復中的八大成全", title: "生命的成全(二)", yt: "https://youtu.be/0SXXJMyj7Rk", outline: "https://drive.google.com/open?id=1epnMeGXzJCdoGn-iKrFmdeb0Q5XF5aao" },
+            { id: "81", cat: "主恢復中的八大成全", title: "生命的成全(三)", yt: "https://youtu.be/zyV9NMbLtbY", outline: "https://drive.google.com/open?id=1qKlj5dWA5K3ru6Yil4wxSK-p3SjGNzh7" },
+            { id: "82", cat: "主恢復中的八大成全", title: "生命的成全(四)", yt: "https://youtu.be/2fWEjc_4LdU", outline: "https://drive.google.com/open?id=1jwSWjQbEOn9D6YkKk8as3rxXAS0THXhL" },
+            { id: "83", cat: "主恢復中的八大成全", title: "生命的成全(五)", yt: "https://youtu.be/4Wr401XXzkU", outline: "https://drive.google.com/open?id=1vZqSjGKTBL6tr3hQ0YyGP5qFlOtK5gl8" },
+            { id: "84", cat: "主恢復中的八大成全", title: "靈的成全(一)", yt: "https://youtu.be/snyMAxtfiiw", outline: "https://drive.google.com/open?id=1Mzogqqdc2D6QsvY9m6ui0UklIzNJyYcp" },
+            { id: "85", cat: "主恢復中的八大成全", title: "靈的成全(二)", yt: "https://youtu.be/3kC_jyZmU94", outline: "https://drive.google.com/open?id=1Y9jYkP9RMdkC1u56BnxFcd6osIvfk0TM" },
+            { id: "86", cat: "主恢復中的八大成全", title: "靈的成全(三)", yt: "https://youtu.be/c-kPikbRgQQ", outline: "https://drive.google.com/open?id=1Sf-0rKm_ttEjduxzYgcWnuSn3bfHiOaM" },
+            { id: "87", cat: "主恢復中的八大成全", title: "靈的成全(四)", yt: "https://youtu.be/EvdYvW32X4w", outline: "https://drive.google.com/open?id=1yyrOim9aJ9i53SCCSmM6-kI4htLq0Hb_" },
+            { id: "88", cat: "主恢復中的八大成全", title: "靈的成全(五)", yt: "https://youtu.be/34aTxI0z9qs", outline: "https://drive.google.com/open?id=1NiMjsOXrdf8xv_ZWwP4taDHxq0upu7_R" },
+            { id: "89", cat: "主恢復中的八大成全", title: "性格的成全(一)", yt: "https://youtu.be/j3pQ-K-6hhc", outline: "https://drive.google.com/open?id=1-8olTGrDQXpqepy_D0BgGlftPLldCIoV" },
+            { id: "90", cat: "主恢復中的八大成全", title: "性格的成全(二)", yt: "https://youtu.be/ZCA6DV-Geug", outline: "https://drive.google.com/open?id=1xf7g3WCPiFsd7fMyRVrf3E-DVpPmQVui" },
+            { id: "91", cat: "主恢復中的八大成全", title: "性格的成全(三)", yt: "https://youtu.be/MOVDDSQi90Y", outline: "https://drive.google.com/open?id=1xFeuNGiKmsofk74pWdFpoG0N8a3ZHf6Y" },
+            { id: "92", cat: "主恢復中的八大成全", title: "配搭的成全(一)", yt: "https://youtu.be/uBpn9YbFzYU", outline: "https://drive.google.com/open?id=1WR3QRitx2Sl3PO2nI_JjfnjEHmYcqj8y" },
+            { id: "93", cat: "主恢復中的八大成全", title: "配搭的成全(二)", yt: "https://youtu.be/fAKPadoe3jU", outline: "https://drive.google.com/open?id=1SNnOzTA0g9SfovwkNqJhUEwrAGq9HKoz" },
+            { id: "94", cat: "主恢復中的八大成全", title: "恩賜與功用的成全(一)", yt: "https://youtu.be/Xl59YPydH9s", outline: "https://drive.google.com/open?id=1b7aTalyQzmeZaIPMfisH2zCIfzXCEfFi" },
+            { id: "95", cat: "主恢復中的八大成全", title: "恩賜與功用的成全(二)", yt: "https://youtu.be/QTiLt8vSanU", outline: "https://drive.google.com/open?id=1bQR8n6-qP-fwQBnTefHuyo36nlhjWfpk" },
+            { id: "96", cat: "主恢復中的八大成全", title: "成全的終極目標-建造新耶路撒冷", yt: "https://youtu.be/mFCC-lFubQg", outline: "https://drive.google.com/open?id=1rPIN5EW6Fx6ExzLw7ksYhqpDBlTase3U" },
+            { id: "97", cat: "福音、牧養與申言的操練", title: "人人操練傳福音", yt: "https://youtu.be/JxcU_7ZNta0", outline: "https://drive.google.com/open?id=14q6TwmVehuAOf9F_qn04VOyN-6eGY7em" },
+            { id: "98", cat: "福音、牧養與申言的操練", title: "人人操練餧養、牧養人", yt: "https://youtu.be/t_9_d9eW9Cs", outline: "https://drive.google.com/open?id=1w0CuXGYKoLZWfBI_eCobpzCm0pDZ784e" },
+            { id: "99", cat: "福音、牧養與申言的操練", title: "人人操練為神說話-申言", yt: "https://youtu.be/1ZoMITduxmo", outline: "https://drive.google.com/open?id=1PyF7ch6ZiQXj6A1wcxgbd8V26bM0T1gk" },
+            { id: "99-1", cat: "福音、牧養與申言的操練", title: "話的奇妙與效能", yt: "https://youtu.be/5DzgwA5bTSU", outline: "https://drive.google.com/open?id=16vqT75ReFvgwf0DhRLGXPX5Oj2JSlGau" },
+            { id: "99-2", cat: "福音、牧養與申言的操練", title: "必須避免的難處與應該注意的點", yt: "https://youtu.be/ayx6ThhtwRA", outline: "https://drive.google.com/open?id=11V8f9D3NFaI1und72Eev5JFJt9HECSZH" },
+            { id: "100", cat: "專題補充", title: "認識召會與召會的道路", yt: "https://youtu.be/4oJ6GKU9uHk", outline: "https://drive.google.com/open?id=1ZCipnbYCjcEq2knELDy1YmYbw6aCZCBO" }
         ];
 
-        // Fill extra placeholder data to match the catalog count for visualization
-        const categories = [
-            "基礎入門與屬靈經歷", "聖經中的豫言", "基督徒正確的為人", "婚姻與家庭生活", 
-            "生活實踐與美德", "錢財觀與理財", "生命長進與操練", "正常基督徒該有的成全", 
-            "主恢復中的八大成全", "福音、牧養與申言的操練", "專題補充"
-        ];
-
-        const catCounts = {
-            "基礎入門與屬靈經歷": 18,
-            "聖經中的豫言": 7,
-            "基督徒正確的為人": 8,
-            "婚姻與家庭生活": 9,
-            "生活實踐與美德": 6,
-            "錢財觀與理財": 5,
-            "生命長進與操練": 12,
-            "正常基督徒該有的成全": 14,
-            "主恢復中的八大成全": 22,
-            "福音、牧養與申言的操練": 5,
-            "專題補充": 1
-        };
-
-        const yearCounts = { "2010": 4, "2011": 6, "2012": 5, "2013": 8, "2014": 12, "2015": 10, "2016": 15, "2017": 18, "2018": 10, "2019": 8, "2020": 6, "2021": 4 };
-
-        // Initialize Charts
-        function initCharts() {
-            const ctx1 = document.getElementById('categoryChart').getContext('2d');
-            new Chart(ctx1, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(catCounts),
-                    datasets: [{
-                        data: Object.values(catCounts),
-                        backgroundColor: [
-                            '#d97706', '#059669', '#2563eb', '#7c3aed', '#db2777', 
-                            '#dc2626', '#475569', '#ea580c', '#65a30d', '#0891b2', '#4f46e5'
-                        ],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    cutout: '70%'
-                }
-            });
-
-            const ctx2 = document.getElementById('timelineChart').getContext('2d');
-            new Chart(ctx2, {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(yearCounts),
-                    datasets: [{
-                        label: '信息篇數',
-                        data: Object.values(yearCounts),
-                        backgroundColor: '#d1c4b9',
-                        hoverBackgroundColor: '#amber-600',
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, grid: { display: false } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        // Render List
-        function renderList(filteredData) {
+        // 邏輯處理
+        function render(data) {
             const listEl = document.getElementById('catalogList');
-            const countEl = document.getElementById('resultsCount');
-            const noResEl = document.getElementById('noResults');
-
-            listEl.innerHTML = '';
-            countEl.innerText = `正在顯示 100 篇信息中的 ${filteredData.length} 篇內容`;
-
-            if (filteredData.length === 0) {
-                noResEl.classList.remove('hidden');
-                return;
-            } else {
-                noResEl.classList.add('hidden');
-            }
-
-            filteredData.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'glass-card p-5 rounded-2xl flex flex-col justify-between hover:shadow-md transition-shadow duration-300';
-                card.innerHTML = `
-                    <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <span class="text-xs font-bold px-2 py-1 bg-stone-100 text-stone-500 rounded">#${item.id}</span>
-                            <span class="text-xs text-stone-400 font-medium">${item.date || '日期未註記'}</span>
-                        </div>
-                        <h4 class="text-md font-bold text-stone-800 mb-2 leading-tight">${item.title}</h4>
-                        <div class="flex items-center gap-2 mb-4">
-                            <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-100">${item.cat}</span>
-                            <span class="text-xs text-stone-500 italic">講員: ${item.speaker}</span>
-                        </div>
+            document.getElementById('resultsCount').innerText = `正在顯示 ${data.length} 篇信息`;
+            listEl.innerHTML = data.map(item => `
+                <div class="glass-card p-4 rounded-xl border border-stone-200">
+                    <div class="text-xs font-bold text-amber-600 mb-1">#${item.id}</div>
+                    <h4 class="font-bold text-stone-800 mb-2">${item.title}</h4>
+                    <span class="text-xs bg-stone-100 text-stone-600 px-2 py-1 rounded">${item.cat}</span>
+                    <div class="flex gap-2 mt-4">
+                        <a href="${item.yt}" target="_blank" class="flex-1 text-center bg-stone-800 text-white rounded py-1 text-sm">播放</a>
+                        <a href="${item.outline}" target="_blank" class="flex-1 text-center border border-stone-300 rounded py-1 text-sm">綱要</a>
                     </div>
-                    <div class="flex gap-2 border-t border-stone-100 pt-4">
-                        <a href="${item.yt}" target="_blank" class="flex-1 text-center py-2 bg-stone-800 text-white rounded-lg text-sm font-medium hover:bg-stone-900 transition">影音播放</a>
-                        <a href="${item.outline}" target="_blank" class="flex-1 text-center py-2 border border-stone-200 text-stone-700 rounded-lg text-sm font-medium hover:bg-stone-50 transition">查閱綱要</a>
-                    </div>
-                `;
-                listEl.appendChild(card);
-            });
+                </div>
+            `).join('');
         }
 
-        // Logic
-        function setupInteractions() {
-            const searchInput = document.getElementById('searchInput');
-            const catSelect = document.getElementById('categoryFilter');
+        // 初始化篩選器
+        const cats = [...new Set(messageData.map(m => m.cat))];
+        const select = document.getElementById('categoryFilter');
+        cats.forEach(c => select.innerHTML += `<option value="${c}">${c}</option>`);
 
-            // Populate categories
-            categories.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c;
-                opt.textContent = c;
-                catSelect.appendChild(opt);
-            });
-
-            const filterFn = () => {
-                const q = searchInput.value.toLowerCase();
-                const cat = catSelect.value;
-
-                const filtered = messageData.filter(item => {
-                    const matchQ = item.title.toLowerCase().includes(q) || item.id.includes(q);
-                    const matchCat = cat === 'all' || item.cat === cat;
-                    return matchQ && matchCat;
-                });
-
-                renderList(filtered);
-            };
-
-            searchInput.addEventListener('input', filterFn);
-            catSelect.addEventListener('change', filterFn);
-        }
-
-        window.onload = () => {
-            initCharts();
-            setupInteractions();
-            renderList(messageData);
+        // 事件監聽
+        const update = () => {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const c = select.value;
+            const filtered = messageData.filter(m => (c === 'all' || m.cat === c) && (m.title.toLowerCase().includes(q) || m.id.includes(q)));
+            render(filtered);
         };
+
+        document.getElementById('searchInput').addEventListener('input', update);
+        select.addEventListener('change', update);
+        render(messageData);
     </script>
 </body>
 </html>
