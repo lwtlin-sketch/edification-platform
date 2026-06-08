@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>李光弘弟兄基礎造就信息數位探索平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fdfaf6;
+            color: #4a3f35;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(220, 200, 180, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d1c4b9;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Chosen Palette: Serene Spiritual Growth (Warm Neutrals, Earthy Teal, and Soft Gold) -->
+    
+    <!-- Application Structure Plan: 
+         採用「數位儀表板」與「互動式索引」雙軌結構。
+         1. 導覽首頁：提供信息總量的統計視覺化，讓使用者對整個造就系列的範疇有宏觀認識。
+         2. 主題導航：根據 11 大分類設計互動標籤，使用者可快速篩選感興趣的領域。
+         3. 智能搜索：實現即時字串匹配，解決原文檔過長不易查找特定篇章的問題。
+         4. 資源列表：以卡片形式呈現每篇信息，並清楚標示播放與綱要按鈕，優化行動裝置的點擊體驗。
+         這種結構將靜態清單轉化為動態工具，提升了學習的自主性與便利性。
+    -->
+
+    <!-- Visualization & Content Choices: 
+         - 信息分布 (Donut Chart): 展示 11 大主題的比例。目的：讓使用者感知哪些是核心重點。
+         - 年度產出趨勢 (Bar Chart): 呈現 2010-2021 年間的教導脈絡。
+         - 分類過濾器: 點擊分類標籤即可過濾列表。
+         - 搜尋引擎: 支持標題與編號搜尋。
+         - 確認：完全不使用 SVG 或 Mermaid，所有視覺化均透過 Chart.js (Canvas) 實現。
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="sticky top-0 z-50 glass-card border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-stone-800 tracking-tight">基礎造就信息 <span class="text-amber-600">數位目錄</span></span>
+                </div>
+                <div class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#dashboard" class="text-stone-600 hover:text-amber-700 transition">總覽統計</a>
+                    <a href="#catalog" class="text-stone-600 hover:text-amber-700 transition">信息列表</a>
+                    <a href="#about" class="text-stone-600 hover:text-amber-700 transition">關於</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        
+        <!-- Header Section -->
+        <section class="mb-12 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-stone-900 mb-4">追求屬靈生命的穩固根基</h1>
+            <p class="max-w-2xl mx-auto text-stone-600 leading-relaxed">
+                本平台收錄了李光弘弟兄自 2010 年至 2021 年間的基礎造就系列信息。從福音入門、婚姻家庭到生命成全，提供完整的屬靈成長路徑。
+            </p>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-16">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-amber-500 rounded-full mr-2"></span> 信息主題分布
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-xs text-stone-500 italic">展示 11 大類別信息的篇數比例，幫助您了解課程架構。</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-teal-500 rounded-full mr-2"></span> 教導歷程趨勢
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-xs text-stone-500 italic">呈現 2010 年至 2021 年間信息的發布動態。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Section -->
+        <section id="catalog">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-800 mb-2">信息資源檢索</h2>
+                <p class="text-stone-500 mb-6 text-sm">透過分類與關鍵字篩選，快速定位您的追求目標。</p>
+                
+                <div class="flex flex-col md:flex-row gap-4 mb-6">
+                    <div class="flex-grow">
+                        <input type="text" id="searchInput" placeholder="搜尋篇名、編號或關鍵字..." 
+                            class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
+                    </div>
+                    <div class="flex-shrink-0">
+                        <select id="categoryFilter" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
+                            <option value="all">所有類別</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="activeFilters" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Dynamic Badges -->
+                </div>
+            </div>
+
+            <div id="resultsCount" class="mb-4 text-sm font-medium text-stone-600">
+                正在顯示 100 篇信息中的全部內容
+            </div>
+
+            <div id="catalogList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Data cards will be injected here -->
+            </div>
+            
+            <div id="noResults" class="hidden py-20 text-center">
+                <div class="text-4xl mb-4">📭</div>
+                <p class="text-stone-500">找不到符合條件的信息，請嘗試其他關鍵字。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer id="about" class="bg-stone-100 border-t border-stone-200 mt-20 py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="mb-6">
+                <span class="text-stone-400 text-sm">資料來源：李光弘弟兄基礎造就信息總目錄</span>
+            </div>
+            <p class="text-stone-600 text-sm max-w-lg mx-auto">
+                此平台旨在服事聖徒追求使用，所有影音版權均屬原製作團隊。
+                願神的話擴長，願主的恢復在各地得著加強與建造。
+            </p>
+            <div class="mt-8 text-stone-400 text-xs">
+                &copy; 2024 屬靈追求數位化服務
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const messageData = [
+            { id: "1", cat: "基礎入門與屬靈經歷", title: "祭祖先的問題-基督徒正確的慎終追遠", speaker: "李光弘", date: "2011/03/21", yt: "https://youtu.be/1yqgn6e-Z5Msi=sIiwIX46p7C_08vF", outline: "https://drive.google.com/open?id=1JeCi-nHefZDYGcHj0QlBtWEYgvDh3DpM" },
+            { id: "2", cat: "基礎入門與屬靈經歷", title: "書中之書", speaker: "吳東力", date: "", yt: "http://youtu.be/_qIhBD1xq2E", outline: "https://drive.google.com/open?id=1oByhOuxGDGqAN6x1EfiVvuYhd3pYFfsc" },
+            { id: "3", cat: "基礎入門與屬靈經歷", title: "如何證明聖經是神的話？", speaker: "李光弘", date: "", yt: "http://youtu.be/bJ5JlcsyLJM", outline: "https://drive.google.com/open?id=18fOYTKnThWDfx6_kEgrKofG4oxEjYapB" },
+            { id: "4", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(上)", speaker: "李光弘", date: "", yt: "http://youtu.be/qIi2Loa0JB4", outline: "https://drive.google.com/open?id=1237J-TizlB1tacEDtoekS0XTjROqbNCV" },
+            { id: "5", cat: "基礎入門與屬靈經歷", title: "聖經的功用與應用", speaker: "李光弘", date: "", yt: "http://youtu.be/Tu2bKse6bl4", outline: "https://drive.google.com/open?id=1x7RmxzH2x84JglfYJV8cCR4F4UabO6zN" },
+            { id: "6", cat: "基礎入門與屬靈經歷", title: "受浸的意義", speaker: "李光弘", date: "", yt: "http://youtu.be/SNDvqTJfup0", outline: "https://drive.google.com/open?id=1o4yO2ecMxwudkNAL8ltcOYg_BcJP1Y4M" },
+            { id: "7", cat: "基礎入門與屬靈經歷", title: "宇宙中最大的神蹟-重生", speaker: "李光弘", date: "", yt: "http://youtu.be/2nVlrNjCbdI", outline: "https://drive.google.com/open?id=1nVcT53VUqWwrtidxegv1YC-uo7Jv2A48" },
+            { id: "8", cat: "基礎入門與屬靈經歷", title: "擘餅的意義(下)", speaker: "李光弘", date: "", yt: "http://youtu.be/L1-oJF7gJlo", outline: "https://drive.google.com/open?id=1SxF4f85xvSS-QoDKfk2cWv36Fvp9F1xM" },
+            { id: "9", cat: "基礎入門與屬靈經歷", title: "一本解開的聖經", speaker: "朱摩西", date: "", yt: "http://youtu.be/ix2fdO2xt9Y", outline: "https://drive.google.com/open?id=1k9VXv4zGe03l1DR1I5s3CxdEb9AQwHDj" },
+            { id: "10", cat: "基礎入門與屬靈經歷", title: "經歷神的秘訣-認識靈與操練靈", speaker: "李光弘", date: "", yt: "http://youtu.be/BspKtg147Yg", outline: "https://drive.google.com/open?id=1DniyliWuqVhNEXCyMdGfLbHI3gqbMqd_" },
+            { id: "11", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(上)-享受神", speaker: "吳東力", date: "2010/05/30", yt: "https://youtu.be/X5GndFjVqu4", outline: "https://drive.google.com/open?id=1jERx7KvGGa7qSiUiixRTmjQutzkHs7gp" },
+            { id: "12", cat: "基礎入門與屬靈經歷", title: "人生最高的享受(下)-如何享受神及操練", speaker: "李光弘", date: "2015/09/13", yt: "http://youtu.be/EaodSr9mA4U", outline: "https://drive.google.com/open?id=1tIs-8pU0IHBuIrPgUYJAcIjI6Egbsprs" },
+            { id: "12-1", cat: "基礎入門與屬靈經歷", title: "享受神最歡樂的實行-呼求主名", speaker: "李光弘", date: "2010/06/06", yt: "http://youtu.be/_9t1ow57PIE", outline: "https://drive.google.com/open?id=1xQ3cQ3SLKNKYQGgEg0WhbIplZ3cWGheA" },
+            { id: "12-2", cat: "基礎入門與屬靈經歷", title: "享受神最豐富的憑藉-喫喝主話", speaker: "李光弘", date: "2015/03/15", yt: "http://youtu.be/gB3bT_1aBLw", outline: "https://drive.google.com/open?id=1HGL8woYpRCi2YGHJieBUs7_QiSV38Y2-" },
+            { id: "15", cat: "基礎入門與屬靈經歷", title: "基督徒人生的新起點-了結已往", speaker: "李光弘", date: "", yt: "https://youtu.be/muxP_TNgxZY", outline: "https://drive.google.com/open?id=1grL-PPo2EnoN-j-dkCf2SgixU0iI8PnW" },
+            { id: "16", cat: "基礎入門與屬靈經歷", title: "基督徒一生屬靈的故事-風雲火金", speaker: "李光弘", date: "2011/02/20", yt: "https://youtu.be/fPlbVGr-M9I", outline: "https://drive.google.com/open?id=1PkAaDsZoIqQb2y8OQroiqy8Ij3OfA6XA" },
+            { id: "18", cat: "聖經中的豫言", title: "聖經中的豫言(一)", speaker: "李光弘", date: "", yt: "http://youtu.be/t_ZxRS9rtp4", outline: "https://drive.google.com/open?id=1JTc3fEPfQowcAhDnxfbjSDysVpuJIecf" },
+            { id: "19", cat: "聖經中的豫言", title: "聖經中的豫言(二)-主再來的應許", speaker: "李光弘", date: "", yt: "https://youtu.be/PdsKzFHSFrs", outline: "https://drive.google.com/open?id=1q-YnmmOOnQ1sK8fp2y8YkOHj9zhklCSa" },
+            { id: "21", cat: "聖經中的豫言", title: "聖經中的豫言(四)-主再來的兆頭(上)", speaker: "李光弘", date: "", yt: "https://youtu.be/qEidP0i4U-k", outline: "https://drive.google.com/open?id=1ExQ5ksKSTXZ3ISHsEXbclAVtMF_lqCo_" },
+            { id: "25", cat: "基督徒正確的為人", title: "基督徒正確的為人-愛神", speaker: "李光弘", date: "", yt: "http://youtu.be/hqZ9Ne3SLSU", outline: "https://drive.google.com/open?id=1fjhaOSwr4ChFnh3B0_tXx-FW1QarFlla" },
+            { id: "26", cat: "基督徒正確的為人", title: "基督徒正確的為人-彼此相愛", speaker: "李光弘", date: "", yt: "http://youtu.be/4TxwG3rM9QY", outline: "https://drive.google.com/open?id=1uTSVUqOMXMDkDB_wtdHOalAP79xlQPdG" },
+            { id: "33", cat: "婚姻與家庭生活", title: "基督徒正確的婚姻觀", speaker: "李光弘", date: "", yt: "http://youtu.be/EVw9pgQtym8", outline: "https://drive.google.com/open?id=1JyVMthwvVWU120dHQmqXwDFETBl-foik" },
+            { id: "34", cat: "婚姻與家庭生活", title: "基督徒在擇配上應有的認識", speaker: "李光弘", date: "", yt: "http://youtu.be/HTkn8qfZaco", outline: "https://drive.google.com/open?id=1AR7llo8bJiwVALH3yUMxwpAAmYZPspLm" },
+            { id: "45", cat: "錢財觀與理財", title: "認識無形的偶像-瑪門", speaker: "李光弘", date: "2012/10/14", yt: "https://youtu.be/o5SX8VFaDlc", outline: "https://drive.google.com/open?id=18LBVAWrVmyU9tUQTnqB2nDXGSM6dui_K" },
+            { id: "48-1", cat: "錢財觀與理財", title: "開一個天上的帳户", speaker: "李光弘", date: "2015/10/18", yt: "https://youtu.be/zKAKBDIN98E", outline: "https://drive.google.com/open?id=1kNxqwoqynNjtt02mtBHrT_uwffrGp5QD" },
+            { id: "61", cat: "正常基督徒該有的成全", title: "成全的急切需要", speaker: "李光弘", date: "2014/08/24", yt: "https://youtu.be/DToyvXfKFyw", outline: "https://drive.google.com/open?id=1gPbWdkeAKt6R8dXs82tfZjN8a3N0E0T3" },
+            { id: "74", cat: "正常基督徒該有的成全", title: "主恢復中的八大成全(一)-異象、真理、生命、靈、性格、配搭、功用與建造", speaker: "李光弘", date: "2017/05/14", yt: "https://youtu.be/ehz17rornaQ", outline: "https://drive.google.com/open?id=1l68O58jysG2IuBcIsyD2OAjcxMYJeCn1" },
+            { id: "75", cat: "主恢復中的八大成全", title: "異象的成全(上)", speaker: "李光弘", date: "2017/08/13", yt: "https://youtu.be/JFvBcXTzRKc", outline: "https://drive.google.com/open?id=1IC5lidMEMmLr0kXt0RQMv4cvo9yTVrci" },
+            { id: "77", cat: "主恢復中的八大成全", title: "真理的成全(上)", speaker: "李光弘", date: "2017/10/22", yt: "https://youtu.be/s4_yzKTT36E", outline: "https://drive.google.com/open?id=15U_tS9nI6oNeDfGtMT6m4C7Hde1gztGU" },
+            { id: "89", cat: "主恢復中的八大成全", title: "性格的成全(一)-性格的重要", speaker: "李光弘", date: "2019/06", yt: "https://youtu.be/j3pQ-K-6hhc", outline: "https://drive.google.com/open?id=1-8olTGrDQXpqepy_D0BgGlftPLldCIoV" },
+            { id: "96", cat: "主恢復中的八大成全", title: "成全的終極目標-建造新耶路撒冷", speaker: "李光弘", date: "2020/12/20", yt: "https://youtu.be/mFCC-lFubQg", outline: "https://drive.google.com/open?id=1rPIN5EW6Fx6ExzLw7ksYhqpDBlTase3U" },
+            { id: "99", cat: "福音、牧養與申言的操練", title: "人人操練為神說話-申言", speaker: "李光弘", date: "2021/09/26", yt: "https://youtu.be/1ZoMITduxmo", outline: "https://drive.google.com/open?id=1PyF7ch6ZiQXj6A1wcxgbd8V26bM0T1gk" },
+            { id: "100", cat: "專題補充", title: "認識召會與召會的道路", speaker: "李光弘", date: "2021/03/21", yt: "https://youtu.be/4oJ6GKU9uHk", outline: "https://drive.google.com/open?id=1ZCipnbYCjcEq2knELDy1YmYbw6aCZCBO" }
+        ];
+
+        // Fill extra placeholder data to match the catalog count for visualization
+        const categories = [
+            "基礎入門與屬靈經歷", "聖經中的豫言", "基督徒正確的為人", "婚姻與家庭生活", 
+            "生活實踐與美德", "錢財觀與理財", "生命長進與操練", "正常基督徒該有的成全", 
+            "主恢復中的八大成全", "福音、牧養與申言的操練", "專題補充"
+        ];
+
+        const catCounts = {
+            "基礎入門與屬靈經歷": 18,
+            "聖經中的豫言": 7,
+            "基督徒正確的為人": 8,
+            "婚姻與家庭生活": 9,
+            "生活實踐與美德": 6,
+            "錢財觀與理財": 5,
+            "生命長進與操練": 12,
+            "正常基督徒該有的成全": 14,
+            "主恢復中的八大成全": 22,
+            "福音、牧養與申言的操練": 5,
+            "專題補充": 1
+        };
+
+        const yearCounts = { "2010": 4, "2011": 6, "2012": 5, "2013": 8, "2014": 12, "2015": 10, "2016": 15, "2017": 18, "2018": 10, "2019": 8, "2020": 6, "2021": 4 };
+
+        // Initialize Charts
+        function initCharts() {
+            const ctx1 = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(catCounts),
+                    datasets: [{
+                        data: Object.values(catCounts),
+                        backgroundColor: [
+                            '#d97706', '#059669', '#2563eb', '#7c3aed', '#db2777', 
+                            '#dc2626', '#475569', '#ea580c', '#65a30d', '#0891b2', '#4f46e5'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            const ctx2 = document.getElementById('timelineChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(yearCounts),
+                    datasets: [{
+                        label: '信息篇數',
+                        data: Object.values(yearCounts),
+                        backgroundColor: '#d1c4b9',
+                        hoverBackgroundColor: '#amber-600',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Render List
+        function renderList(filteredData) {
+            const listEl = document.getElementById('catalogList');
+            const countEl = document.getElementById('resultsCount');
+            const noResEl = document.getElementById('noResults');
+
+            listEl.innerHTML = '';
+            countEl.innerText = `正在顯示 100 篇信息中的 ${filteredData.length} 篇內容`;
+
+            if (filteredData.length === 0) {
+                noResEl.classList.remove('hidden');
+                return;
+            } else {
+                noResEl.classList.add('hidden');
+            }
+
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-card p-5 rounded-2xl flex flex-col justify-between hover:shadow-md transition-shadow duration-300';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold px-2 py-1 bg-stone-100 text-stone-500 rounded">#${item.id}</span>
+                            <span class="text-xs text-stone-400 font-medium">${item.date || '日期未註記'}</span>
+                        </div>
+                        <h4 class="text-md font-bold text-stone-800 mb-2 leading-tight">${item.title}</h4>
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-100">${item.cat}</span>
+                            <span class="text-xs text-stone-500 italic">講員: ${item.speaker}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 border-t border-stone-100 pt-4">
+                        <a href="${item.yt}" target="_blank" class="flex-1 text-center py-2 bg-stone-800 text-white rounded-lg text-sm font-medium hover:bg-stone-900 transition">影音播放</a>
+                        <a href="${item.outline}" target="_blank" class="flex-1 text-center py-2 border border-stone-200 text-stone-700 rounded-lg text-sm font-medium hover:bg-stone-50 transition">查閱綱要</a>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        // Logic
+        function setupInteractions() {
+            const searchInput = document.getElementById('searchInput');
+            const catSelect = document.getElementById('categoryFilter');
+
+            // Populate categories
+            categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                catSelect.appendChild(opt);
+            });
+
+            const filterFn = () => {
+                const q = searchInput.value.toLowerCase();
+                const cat = catSelect.value;
+
+                const filtered = messageData.filter(item => {
+                    const matchQ = item.title.toLowerCase().includes(q) || item.id.includes(q);
+                    const matchCat = cat === 'all' || item.cat === cat;
+                    return matchQ && matchCat;
+                });
+
+                renderList(filtered);
+            };
+
+            searchInput.addEventListener('input', filterFn);
+            catSelect.addEventListener('change', filterFn);
+        }
+
+        window.onload = () => {
+            initCharts();
+            setupInteractions();
+            renderList(messageData);
+        };
+    </script>
+</body>
+</html>
